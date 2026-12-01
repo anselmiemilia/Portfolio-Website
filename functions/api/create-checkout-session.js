@@ -220,12 +220,14 @@ export async function onRequestPost({ request, env }) {
   // sonst lehnt Stripe die ganze Session mit 500 ab. Sobald aktiviert:
   // hier wieder ergänzen.
   appendParam(params, 'payment_method_types', ['card', 'eps']);
+  // Telefonnummer ist bei jeder Bestellung Pflicht (Stripe zeigt das Feld
+  // dann als Pflichtfeld): Versand und Abholung, für Rückfragen und Zustellung.
+  appendParam(params, 'phone_number_collection', { enabled: 'true' });
   if (isPickup) {
     // Abholung: keine Lieferadresse, keine Versandkosten. Ort/Zeit stehen
     // über dem Bezahlen-Button und auf der Rechnung; Telefonnummer für
     // Rückfragen am Abholtag.
     const pickupInfo = pickupText(shippingZone, lang);
-    appendParam(params, 'phone_number_collection', { enabled: 'true' });
     appendParam(params, 'custom_text', { submit: { message: pickupInfo } });
   } else {
     appendParam(params, 'shipping_address_collection', { allowed_countries: allowedCountriesForZone(shippingZone) });
