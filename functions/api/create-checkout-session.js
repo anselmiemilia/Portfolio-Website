@@ -5,7 +5,7 @@
 // against CATALOG, the single source of truth for what something costs.
 
 import { CATALOG } from '../_lib/catalog.js';
-import { COUNTRIES, PRODUCT_FORMAT, CANADA_ONLY_PRODUCT_IDS, getSelectableCountries } from '../_lib/shippingRates.js';
+import { COUNTRIES, PRODUCT_FORMAT, canShipToCanada, getSelectableCountries } from '../_lib/shippingRates.js';
 import { loadSold, remainingFor } from '../_lib/stock.js';
 import { corsHeaders } from '../_lib/cors.js';
 import { PICKUP_OPTIONS, isPickupZone, pickupUnavailableReason, pickupText } from '../_lib/pickup.js';
@@ -129,10 +129,9 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ error: 'Bitte wähle dein Versandland aus.' }, 400, request);
   }
   const isPickup = isPickupZone(shippingZone);
-  // Kanada gibt es nur für Amsterdam (Original + Print): jeder Artikel im Warenkorb
-  // muss in der Freigabeliste stehen, sonst wird die Zone abgelehnt.
-  if (shippingZone === 'CA' && !items.every(function (i) { return i && CANADA_ONLY_PRODUCT_IDS.includes(i.id); })) {
-    return jsonResponse({ error: 'Versand nach Kanada ist nur für „Langs de Amsterdamse Grachten“ möglich (andere Artikel bitte separat bestellen). / Shipping to Canada is only available for “Langs de Amsterdamse Grachten”.' }, 400, request);
+  // Kanada: alle Prints, aber nicht jedes Original (siehe shippingRates.js).
+  if (shippingZone === 'CA' && !items.every(canShipToCanada)) {
+    return jsonResponse({ error: 'Dieses Original kann nicht nach Kanada versendet werden. / This original cannot be shipped to Canada.' }, 400, request);
   }
   if (isPickup) {
     const reason = pickupUnavailableReason(shippingZone);

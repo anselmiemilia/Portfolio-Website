@@ -541,8 +541,8 @@
     },
     'faq.q2': { de: 'Versendest du weltweit?', en: 'Do you ship worldwide?' },
     'faq.a2': {
-      de: '<p>Leider nicht aktuell. Ich versende EU-weit und ins Vereinigte Königreich (UK).</p><p>Stay tuned für Erweiterungen der Versandländer.</p>',
-      en: '<p>Unfortunately not at the moment. I ship across the EU and to the United Kingdom (UK).</p><p>Stay tuned for more shipping countries.</p>'
+      de: '<p>Leider nicht aktuell. Ich versende EU-weit, ins Vereinigte Königreich (UK) und Prints auch nach Kanada.</p><p>Stay tuned für Erweiterungen der Versandländer.</p>',
+      en: '<p>Unfortunately not at the moment. I ship across the EU, to the United Kingdom (UK), and prints to Canada too.</p><p>Stay tuned for more shipping countries.</p>'
     },
     'faq.q3': { de: 'Nimmst du auch Auftragsarbeiten an und wie viel kosten sie?', en: 'Do you take commissions, and how much do they cost?' },
     'faq.a3': {
@@ -577,12 +577,16 @@
     },
     'agb.h2.4': { de: '4. Versand', en: '4. Shipping' },
     'agb.p4': {
-      de: 'Der Versand erfolgt nach Österreich, Deutschland, in weitere EU-Länder und in das Vereinigte\n                Königreich (UK). Die Auswahl der verfügbaren Länder und die jeweiligen Versandkosten werden vor\n                Zahlungsabschluss angezeigt. Ein Versand in die Schweiz oder in andere Länder außerhalb der EU\n                und des UK ist derzeit nicht möglich.',
-      en: 'Shipping is available to Austria, Germany, other EU countries and the United Kingdom (UK). The\n                available countries and the respective shipping costs are shown before payment is completed.\n                Shipping to Switzerland or to other countries outside the EU and the UK is currently not\n                possible.'
+      de: 'Der Versand erfolgt nach Österreich, Deutschland, in weitere EU-Länder und in das Vereinigte\n                Königreich (UK), Prints außerdem nach Kanada. Die Auswahl der verfügbaren Länder und die jeweiligen Versandkosten werden vor\n                Zahlungsabschluss angezeigt. Ein Versand in die Schweiz oder in andere, nicht genannte Länder ist derzeit nicht möglich.',
+      en: 'Shipping is available to Austria, Germany, other EU countries and the United Kingdom (UK), and for prints also to Canada. The\n                available countries and the respective shipping costs are shown before payment is completed.\n                Shipping to Switzerland or to other countries not listed is currently not\n                possible.'
     },
     'agb.p4b': {
       de: '<strong>Sendungen in das Vereinigte Königreich (UK):</strong> Hier fallen voraussichtlich Einfuhrabgaben\n                (Einfuhrumsatzsteuer bzw. Zoll) an, in der Regel rund 25 % des Kaufpreises. Diese Abgaben sind weder im\n                Kaufpreis noch in den Versandkosten enthalten und müssen von der Empfängerin bzw. dem Empfänger\n                bezahlt werden.',
       en: '<strong>Shipments to the United Kingdom (UK):</strong> Import charges (import VAT and/or customs duty) will\n                likely apply, usually around 25% of the purchase price. These charges are included neither in the\n                purchase price nor in the shipping costs and must be paid by the recipient.'
+    },
+    'agb.p4ca': {
+      de: '<strong>Sendungen nach Kanada:</strong> Zoll, Steuern und Einfuhrabgaben sind weder im Kaufpreis noch in den Versandkosten enthalten und müssen von der Empfängerin bzw. dem Empfänger bezahlt werden.',
+      en: '<strong>Shipments to Canada:</strong> Customs duties, taxes and import fees are included neither in the purchase price nor in the shipping costs and must be paid by the recipient.'
     },
     'agb.p4c': {
       de: '<strong>Ungenügende Empfängeradresse:</strong> Ist die angegebene Empfängeradresse unvollständig oder\n                fehlerhaft und kann die Sendung deshalb nicht zugestellt werden, trägt die Käuferin bzw. der Käufer\n                die Kosten für die Rücksendung sowie für jeden erneuten Versand.',
