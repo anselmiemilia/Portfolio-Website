@@ -9,6 +9,7 @@ import { COUNTRIES, PRODUCT_FORMAT, canShipToCanada, getSelectableCountries } fr
 import { loadSold, remainingFor } from '../_lib/stock.js';
 import { corsHeaders } from '../_lib/cors.js';
 import { PICKUP_OPTIONS, isPickupZone, pickupUnavailableReason, pickupText } from '../_lib/pickup.js';
+import { SHIPPING_PAUSE, isShippingPaused } from '../_lib/pause.js';
 
 // Versandkosten kommen aus functions/_lib/shippingRates.js (Österreichische
 // Post "Paketmarke", Details dort). Stripe Checkout kennt die vom Kunden
@@ -200,6 +201,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   const lang = body.lang === 'en' ? 'en' : 'de';
+  // Weihnachtspause: Versandbestellungen gelten als Vorbestellung.
+  const isPaused = !isPickup && isShippingPaused();
   const shippingFormat = requiredShippingFormat(items);
 
   const params = new URLSearchParams();
@@ -212,7 +215,8 @@ export async function onRequestPost({ request, env }) {
   // the payment/session — otherwise there's no way to tell what was
   // ordered without clicking in.
   appendParam(params, 'payment_intent_data', {
-    description: ((isPickup ? 'ABHOLUNG ' + PICKUP_OPTIONS[shippingZone].date.de + ' – ' : '') + summaryParts.join(', ')).slice(0, 500)
+    description: ((isPickup ? 'ABHOLUNG ' + PICKUP_OPTIONS[shippingZone].date.de + ' – ' : '') +
+      (isPaused ? SHIPPING_PAUSE.label + ' – ' : '') + summaryParts.join(', ')).slice(0, 500)
   });
   // 'paypal' und 'sepa_debit' sind absichtlich (noch) nicht dabei – müssen
   // in Stripe erst unter Settings -> Payment methods aktiviert werden,
@@ -231,12 +235,14 @@ export async function onRequestPost({ request, env }) {
   } else {
     appendParam(params, 'shipping_address_collection', { allowed_countries: allowedCountriesForZone(shippingZone) });
     appendParam(params, 'shipping_options', buildShippingOptions(shippingFormat, lang, shippingZone));
+    if (isPaused) appendParam(params, 'custom_text', { submit: { message: SHIPPING_PAUSE.text[lang] } });
   }
   // Read back by the Stripe webhook once payment completes, to know exactly
   // which product/size/qty to count against the edition limit.
   appendParam(params, 'metadata', Object.assign(
     { items: JSON.stringify(metaItems) },
-    isPickup ? { pickup: shippingZone, pickup_date: PICKUP_OPTIONS[shippingZone].date.de } : {}
+    isPickup ? { pickup: shippingZone, pickup_date: PICKUP_OPTIONS[shippingZone].date.de } : {},
+    isPaused ? { preorder: SHIPPING_PAUSE.label } : {}
   ));
   // Stripe automatically generates and emails a PDF invoice for the order
   // once payment succeeds, on top of its own payment-receipt email.
@@ -248,7 +254,9 @@ export async function onRequestPost({ request, env }) {
           description: pickupText(shippingZone, lang).slice(0, 1500)
         }
       }
-    : { enabled: 'true' });
+    : isPaused
+      ? { enabled: 'true', invoice_data: { description: SHIPPING_PAUSE.text[lang] } }
+      : { enabled: 'true' });
 
   let stripeRes;
   try {

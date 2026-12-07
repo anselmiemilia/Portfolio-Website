@@ -1,4 +1,4 @@
-// Christmas shipping notice: a slim bar at the bottom of every page and a
+// Christmas shipping notices. 1) Order deadlines: a slim bar at the bottom of every page and a
 // per-country line in the cart drawer. Always shown in English AND German,
 // one below the other, regardless of the language switch.
 //
@@ -6,8 +6,34 @@
 // Every cut-off is "end of that day, Vienna time" (+01:00 in December).
 // A country drops out of the bar once its date has passed; the whole bar
 // disappears after HIDE_AFTER.
+//
+// 2) Christmas break (CONFIG.pause): a running banner at the top of every page.
+// Before `from` it announces the break; from `from` until `until` it says the
+// break is on, "In den Warenkorb" becomes "Vorbestellen" and the cart says when
+// the order ships. After `until` it all disappears by itself. Same dates as
+// functions/_lib/pause.js.
 (function () {
   var CONFIG = {
+    pause: {
+      from: '2026-12-19T00:00:00+01:00', // last normal order: 18 Dec, 23:59
+      until: '2027-01-08T00:00:00+01:00',
+      before: {
+        de: 'Bestelle bis 18. Dezember und deine Prints werden noch verschickt – dann geht Atelier Anselmi in eine kleine Weihnachtspause. Alle Bestellungen danach machen sich ab 8. Jänner auf den Weg zu dir.',
+        en: 'Order by 18 December and your prints will still be shipped – then Atelier Anselmi takes a little Christmas break. All later orders will be on their way to you from 8 January.'
+      },
+      during: {
+        de: 'Atelier Anselmi ist gerade in der Weihnachtspause – deine Bestellung macht sich ab 8. Jänner auf den Weg zu dir.',
+        en: 'Atelier Anselmi is on its Christmas break – your order will be on its way to you from 8 January.'
+      },
+      button: { // under the "Vorbestellen" button
+        de: 'Atelier Anselmi ist gerade in der Weihnachtspause – deine Bestellung wird ab 8. Jänner verschickt.',
+        en: 'Atelier Anselmi is on its Christmas break – your order will ship from 8 January.'
+      },
+      cart: {
+        de: 'Weihnachtspause: Vorbestellung – Versand ab 8. Jänner.',
+        en: 'Christmas break: pre-order – ships from 8 January.'
+      }
+    },
     hideAfter: '2026-12-24T00:00:00+01:00',
     storageKey: 'ea_xmas_ship_v1',
     zones: {
@@ -22,6 +48,7 @@
   function ms(iso) { return Date.parse(iso); }
   function over() { return Date.now() >= ms(CONFIG.hideAfter); }
   function open(z) { return Date.now() <= ms(CONFIG.zones[z].until); }
+  function paused() { return Date.now() >= ms(CONFIG.pause.from) && Date.now() < ms(CONFIG.pause.until); }
 
   // ---- Bar text -----------------------------------------------------------
   function barLines() {
@@ -48,6 +75,7 @@
 
   // ---- Cart text (zone values as used by cart.js) --------------------------
   function cartNote(zone) {
+    if (paused()) return CONFIG.pause.cart;
     if (over()) return null;
     if (zone === 'GB') {
       return {
@@ -88,6 +116,26 @@
       'background:none;border:0;color:inherit;font-size:1.3rem;line-height:1;padding:.4rem .6rem;cursor:pointer}' +
     '.xmas-bar-close:hover{color:var(--rosa,#d69ba5)}' +
     '.cart-xmas-note{font-size:.72rem;margin:-.5rem 0 1.25rem;white-space:pre-line}' +
+    '.pause-bar{position:fixed;top:0;left:0;right:0;z-index:103;overflow:hidden;' +
+      'padding:.55rem 0;background:var(--rosa,#d69ba5);color:var(--burgunder,#651122);' +
+      'box-shadow:0 3px 12px rgba(101,17,34,.18);' +
+      'font-family:var(--font-body,monospace);font-size:.75rem;line-height:1.4;letter-spacing:.04em}' +
+    '.pause-bar-track{display:flex;width:max-content;animation:pause-run 40s linear infinite}' +
+    '.pause-bar:hover .pause-bar-track{animation-play-state:paused}' +
+    '.pause-bar-group{display:flex;justify-content:space-around;min-width:100vw;white-space:nowrap}' +
+    '.pause-bar-group span{padding:0 1.25rem}' +
+    '@keyframes pause-run{to{transform:translateX(-50%)}}' +
+    // No motion wanted: show both texts standing still, wrapped.
+    '@media (prefers-reduced-motion:reduce){.pause-bar-track{animation:none;width:auto}' +
+      '.pause-bar-group{flex-direction:column;min-width:0;width:100%;white-space:normal;text-align:center}' +
+      '.pause-bar-group[aria-hidden],.pause-bar-group span[aria-hidden]{display:none}}' +
+    // Gone again if the stock check turns the button into "Ausverkauft".
+    '.produkt-kaufen-btn:disabled+.pause-note{display:none}' +
+    '.pause-note{font-weight:700}' +
+    'body.has-pause{padding-top:var(--pause-h,0px)}' +
+    'body.has-pause header{top:var(--pause-h,0px)}' +
+    '@media (min-width:769px){body.has-pause .produkt-gallery{top:calc(8rem + var(--pause-h,0px))}}' +
+    '@media (max-width:768px){.pause-bar{font-size:.68rem;padding:.45rem 0}}' +
     '@media (max-width:768px){.xmas-bar{font-size:.66rem;padding-left:.75rem}}' +
     // Phones: keep all countries of a language on one line.
     '@media (max-width:480px){.xmas-bar{padding-right:2rem}.xmas-bar p span+span{font-size:.58rem}}';
@@ -147,7 +195,73 @@
     document.body.appendChild(bar);
   }
 
+  // ---- Christmas break --------------------------------------------------------
+  // Running banner above the (fixed) header; header and page move down by its
+  // height. The text is in the track twice so the loop has no seam.
+  function buildTopBanner(texts) {
+    var el = document.createElement('div');
+    el.className = 'pause-bar';
+    el.setAttribute('role', 'note');
+    var track = document.createElement('div');
+    track.className = 'pause-bar-track';
+    var group = document.createElement('div');
+    group.className = 'pause-bar-group';
+    ['de', 'en'].forEach(function (l) {
+      var span = document.createElement('span');
+      span.lang = l;
+      span.textContent = texts[l];
+      group.appendChild(span);
+      var star = document.createElement('span');
+      star.setAttribute('aria-hidden', 'true');
+      star.textContent = '✦';
+      group.appendChild(star);
+    });
+    var copy = group.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    track.appendChild(group);
+    track.appendChild(copy);
+    el.appendChild(track);
+    document.body.appendChild(el);
+    document.body.classList.add('has-pause');
+    function measure() {
+      document.documentElement.style.setProperty('--pause-h', el.offsetHeight + 'px');
+      // Same reading speed on every screen: about 60px per second.
+      track.style.animationDuration = Math.round(group.offsetWidth / 60) + 's';
+    }
+    measure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    window.addEventListener('resize', measure);
+  }
+
+  // Only buttons that would add to the cart; sold-out ones keep their label.
+  function relabelBuyButtons() {
+    document.querySelectorAll('.produkt-kaufen-btn[data-i18n="produkt.inDenWarenkorb"]').forEach(function (btn) {
+      if (btn.disabled) return;
+      btn.setAttribute('data-i18n', 'produkt.vorbestellen');
+      btn.textContent = window.i18n ? window.i18n.t('produkt.vorbestellen') : 'Vorbestellen';
+
+      var note = document.createElement('p');
+      note.className = 'produkt-verfuegbar-hinweis pause-note';
+      function setText() {
+        note.textContent = CONFIG.pause.button[window.i18n && window.i18n.getLang() === 'en' ? 'en' : 'de'];
+      }
+      setText();
+      document.addEventListener('langchange', setText);
+      btn.insertAdjacentElement('afterend', note);
+    });
+  }
+
+  function init() {
+    if (paused()) {
+      buildTopBanner(CONFIG.pause.during);
+      relabelBuyButtons();
+    } else if (Date.now() < ms(CONFIG.pause.from)) {
+      buildTopBanner(CONFIG.pause.before);
+    }
+    buildBar();
+  }
+
   addStyle();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildBar);
-  else buildBar();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

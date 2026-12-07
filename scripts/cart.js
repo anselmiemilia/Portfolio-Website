@@ -62,6 +62,47 @@
     });
   }
 
+  // Versandkosten in Euro, nur zur Anzeige im Dropdown. Mirror von COUNTRIES in
+  // functions/_lib/shippingRates.js – bei Preisänderungen beide anpassen
+  // (verrechnet wird immer, was dort steht).
+  var SHIPPING_RATES = {
+    AT:       { PM45: 5.21,  ORIGINAL: 15 },
+    DE:       { PM45: 12.62, ORIGINAL: 20 },
+    EU_OTHER: { PM45: 16.54, ORIGINAL: 25 },
+    GB:       { PM45: 12.40, A3: 17.25, ORIGINAL: 22.55 },
+    CA:       { PM45: 19.40, A3: 27.90, ORIGINAL: 42.13 }
+  };
+
+  // Das größte Format im Warenkorb bestimmt den Tarif (wie requiredShippingFormat
+  // in functions/api/create-checkout-session.js).
+  function shippingPrice(zone, items) {
+    var format = items.some(function (i) { return i.size === 'Original'; }) ? 'ORIGINAL'
+      : items.some(function (i) { return i.size === 'A3'; }) ? 'A3' : 'PM45';
+    var rate = SHIPPING_RATES[zone];
+    return format in rate ? rate[format] : rate.PM45;
+  }
+
+  function updateZoneLabels(items) {
+    if (!shippingZoneSelect) return;
+    var names = {
+      '': t('cart.versandland.placeholder', 'Bitte wählen …'),
+      AT: t('cart.versandland.at', 'Österreich'),
+      DE: t('cart.versandland.de', 'Deutschland'),
+      EU_OTHER: t('cart.versandland.eu', 'Übrige EU'),
+      GB: 'UK', // der volle Name wäre mit Preis am Handy abgeschnitten
+      PICKUP_1129: t('cart.abholung.1129', 'Abholung Wild im West – 29.11.'),
+      PICKUP_1213: t('cart.abholung.1213', 'Abholung Wild im West – 13.12.'),
+      CA: t('cart.versandland.ca', 'Kanada')
+    };
+    Array.prototype.forEach.call(shippingZoneSelect.options, function (opt) {
+      var label = names[opt.value];
+      if (items.length && SHIPPING_RATES[opt.value]) {
+        label += ' · € ' + shippingPrice(opt.value, items).toFixed(2).replace('.', ',');
+      }
+      opt.textContent = label;
+    });
+  }
+
   function isPickup(zone) { return zone === 'PICKUP_1129' || zone === 'PICKUP_1213'; }
 
   // Last moment to order each pickup date. Mirror of `until` in
@@ -255,17 +296,9 @@
     drawerEl.querySelector('.cart-total-label').textContent = t('cart.zwischensumme', 'Zwischensumme');
     drawerEl.querySelector('.cart-shipping-zone-label').textContent = t('cart.versandland', 'Versand / Abholung');
     var zoneOptions = shippingZoneSelect.querySelectorAll('option');
-    zoneOptions[0].textContent = t('cart.versandland.placeholder', 'Bitte wählen …');
-    zoneOptions[1].textContent = t('cart.versandland.at', 'Österreich');
-    zoneOptions[2].textContent = t('cart.versandland.de', 'Deutschland');
-    zoneOptions[3].textContent = t('cart.versandland.eu', 'Übrige EU');
-    zoneOptions[4].textContent = t('cart.versandland.uk', 'Vereinigtes Königreich (UK)');
-    zoneOptions[5].textContent = t('cart.abholung.1129', 'Abholung Wild im West – 29.11.');
-    zoneOptions[6].textContent = t('cart.abholung.1213', 'Abholung Wild im West – 13.12.');
     // Once the order deadline has passed the pickup date is no longer offered.
     zoneOptions[5].hidden = zoneOptions[5].disabled = pickupClosed('PICKUP_1129');
     zoneOptions[6].hidden = zoneOptions[6].disabled = pickupClosed('PICKUP_1213');
-    zoneOptions[7].textContent = t('cart.versandland.ca', 'Kanada');
     updateCanadaOption();
     if (pickupClosed(shippingZoneSelect.value)) shippingZoneSelect.value = '';
     updateShippingNote();
@@ -323,6 +356,7 @@
     if (!itemsEl) return;
     items = items || readCart();
     updateCanadaOption(items);
+    updateZoneLabels(items);
     itemsEl.innerHTML = '';
     emptyEl.style.display = items.length ? 'none' : 'block';
     checkoutBtn.style.display = items.length ? '' : 'none';
