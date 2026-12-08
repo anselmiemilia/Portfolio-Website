@@ -57,8 +57,8 @@
     // Non-breaking spaces inside each entry, so "rest of EU 6 Dec" always
     // moves to the next line as a whole instead of being split.
     function glue(s) { return s.replace(/ /g, ' '); }
-    // Each language is two lines: a headline, and below it all countries in
-    // one line ("Austria 13 Dec · Germany 11 Dec · rest of EU 6 Dec").
+    // Each language: a headline, followed by all countries in one go
+    // ("Austria 13 Dec · Germany 11 Dec · rest of EU 6 Dec").
     function split(headline, key, dayKey) {
       var entries = zones.map(function (z) { return glue(CONFIG.zones[z][key] + ' ' + CONFIG.zones[z][dayKey]); });
       return { a: headline, b: entries.join(' · ') };
@@ -102,16 +102,14 @@
   // ---- Styles ---------------------------------------------------------------
   var css =
     '.xmas-bar{position:fixed;left:0;right:0;bottom:0;z-index:90;' +
-      'display:flex;align-items:center;justify-content:center;gap:.75rem;' +
-      'padding:.6rem 2.6rem calc(.6rem + env(safe-area-inset-bottom)) 1rem;' +
+      'display:flex;align-items:center;justify-content:center;' +
+      'padding:.45rem 2.6rem calc(.45rem + env(safe-area-inset-bottom)) 1rem;' +
       // Cream yellow of the Wild im West star (#fff9dc), burgundy text.
       'background:#fff9dc;color:var(--burgunder,#651122);border-top:1px solid rgba(101,17,34,.25);' +
       'font-family:var(--font-body,monospace);font-size:.72rem;line-height:1.45;text-align:center}' +
-    '.xmas-bar p+p{margin-top:.2rem;opacity:.85}' +
-    '.xmas-bar p span{display:block}' +
-    '.xmas-bar p span+span{font-weight:700}' +
-    '.xmas-bar p.xmas-bar-note{margin-top:.5rem;font-size:.9em;opacity:.8}' +
-    '.xmas-bar p.xmas-bar-note span+span{font-weight:400;font-size:inherit}' +
+    // English and German side by side, each: deadline line + small note.
+    '.xmas-bar-cols{display:flex;justify-content:center;gap:.25rem 3rem}' +
+    '.xmas-bar-note{display:block;font-size:.9em;opacity:.8}' +
     '.xmas-bar-close{position:absolute;top:50%;right:.6rem;transform:translateY(-50%);' +
       'background:none;border:0;color:inherit;font-size:1.3rem;line-height:1;padding:.4rem .6rem;cursor:pointer}' +
     '.xmas-bar-close:hover{color:var(--rosa,#d69ba5)}' +
@@ -136,9 +134,8 @@
     'body.has-pause header{top:var(--pause-h,0px)}' +
     '@media (min-width:769px){body.has-pause .produkt-gallery{top:calc(8rem + var(--pause-h,0px))}}' +
     '@media (max-width:768px){.pause-bar{font-size:.68rem;padding:.45rem 0}}' +
-    '@media (max-width:768px){.xmas-bar{font-size:.66rem;padding-left:.75rem}}' +
-    // Phones: keep all countries of a language on one line.
-    '@media (max-width:480px){.xmas-bar{padding-right:2rem}.xmas-bar p span+span{font-size:.58rem}}';
+    '@media (max-width:768px){.xmas-bar{font-size:.66rem;padding-left:.75rem}.xmas-bar-cols{flex-direction:column}}' +
+    '@media (max-width:480px){.xmas-bar{padding-right:2rem;font-size:.6rem}}';
 
   function addStyle() {
     var s = document.createElement('style');
@@ -158,29 +155,20 @@
     bar.className = 'xmas-bar';
     bar.setAttribute('role', 'note');
     var text = document.createElement('div');
-    var en = document.createElement('p');
-    var de = document.createElement('p');
-    en.lang = 'en';
-    de.lang = 'de';
-    [[en, lines.en], [de, lines.de]].forEach(function (pair) {
-      var a = document.createElement('span');
-      var b = document.createElement('span');
-      a.textContent = pair[1].a;
-      b.textContent = pair[1].b;
-      pair[0].appendChild(a);
-      pair[0].appendChild(b);
-    });
-    var note = document.createElement('p');
-    note.className = 'xmas-bar-note';
+    text.className = 'xmas-bar-cols';
     ['en', 'de'].forEach(function (l) {
-      var s = document.createElement('span');
-      s.lang = l;
-      s.textContent = lines.note[l];
-      note.appendChild(s);
+      var p = document.createElement('p');
+      p.lang = l;
+      var deadline = document.createElement('strong');
+      deadline.textContent = lines[l].b;
+      var note = document.createElement('span');
+      note.className = 'xmas-bar-note';
+      note.textContent = lines.note[l];
+      p.appendChild(document.createTextNode(lines[l].a + ' '));
+      p.appendChild(deadline);
+      p.appendChild(note);
+      text.appendChild(p);
     });
-    text.appendChild(en);
-    text.appendChild(de);
-    text.appendChild(note);
     var close = document.createElement('button');
     close.type = 'button';
     close.className = 'xmas-bar-close';
