@@ -2875,3 +2875,68 @@ html.anfrage-offen, html.anfrage-offen body { overflow: hidden; }
 #tab-fineart .shop-prints-grid.is-grouped { justify-content: flex-start; }
 
 .shop-prints-card[hidden] { display: none; }
+
+/* ── Homepage: intro photo, favourites, common width ───────────────────── */
+/* The intro photo follows right under the subtitle (.hero is only used on the
+   homepage). */
+.hero { min-height: 0; }
+.home-fineart-section { padding-top: 1.5rem; }
+
+/* The photo is a portrait original: cropped to landscape on wide screens (face
+   and brush stay in view), square on phones. */
+.home-intro-foto {
+  display: block;
+  margin: 0 auto 4rem;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.home-intro-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* "Eure Lieblinge" */
+.home-lieblinge { margin-bottom: 5rem; text-align: center; }
+.home-lieblinge .home-section-title {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+@media (max-width: 768px) {
+  .home-intro-foto { aspect-ratio: 1 / 1; margin-bottom: 3rem; }
+  .home-intro-foto img { object-position: 50% 38%; }
+}
+
+/* Wide screens: every section is as wide as the intro photo (1200px, or the
+   window minus 2rem each side). */
+@media (min-width: 769px) {
+  main .home-section {
+    padding-left: max(2rem, calc((100% - 1200px) / 2));
+    padding-right: max(2rem, calc((100% - 1200px) / 2));
+  }
+  .home-intro-foto {
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1200px, calc(100vw - 4rem));
+    aspect-ratio: 20 / 11;
+  }
+  .home-intro-foto img { object-position: 50% 23%; }
+  main .home-section .shop-prints-grid { max-width: none; gap: 1.5rem; }
+  main .home-section .shop-prints-grid .shop-prints-card {
+    flex: 0 1 calc((100% - 3rem) / 3);
+    max-width: none;
+  }
+  main .home-section .home-lieblinge .shop-prints-grid { flex-wrap: nowrap; }
+  /* Only two Fine Art Prints below the favourites: half the width each. */
+  main .home-section .home-fineart-grid .shop-prints-card { flex-basis: calc((100% - 1.5rem) / 2); }
+  body:has(.home-intro-foto) .kontakt-section {
+    width: calc(100% - 4rem);
+    max-width: 1200px;
+  }
+}

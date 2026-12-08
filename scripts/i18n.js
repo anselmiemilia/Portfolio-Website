@@ -34,6 +34,7 @@
     'home.prints.banner.title': { de: 'Erste Kollektion', en: 'First Collection' },
     'home.prints.banner.cta': { de: 'Shop Now', en: 'Shop Now' },
     'home.printsOriginale.title': { de: 'Prints & Originale', en: 'Prints & Originals' },
+    'home.lieblinge.title': { de: 'Eure Lieblinge', en: 'Your favourites' },
     'home.fineart.title': {
       de: 'Art that lasts generations',
       en: 'Art that lasts generations'
