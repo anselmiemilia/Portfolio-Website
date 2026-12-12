@@ -22,7 +22,7 @@ export const PICKUP_OPTIONS = {
     date: { de: '13.12.2026', en: '13 Dec 2026' },
     time: { de: '16–22 Uhr', en: '4 – 10 pm' },
     address: ADDRESS,
-    until: '2026-12-12T23:59:00+01:00'
+    until: '2026-12-12T18:00:00+01:00' // Vorbestellen bis 12.12., 18 Uhr (muss zu PICKUP_UNTIL in scripts/cart.js passen)
   }
 };
 

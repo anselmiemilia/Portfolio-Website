@@ -110,7 +110,7 @@
   // enforces it, this only hides the option in the cart once it has passed.
   var PICKUP_UNTIL = {
     PICKUP_1129: '2026-11-28T19:00:00+01:00',
-    PICKUP_1213: '2026-12-12T23:59:00+01:00'
+    PICKUP_1213: '2026-12-12T18:00:00+01:00'
   };
   function pickupClosed(zone) {
     return !!PICKUP_UNTIL[zone] && Date.now() > Date.parse(PICKUP_UNTIL[zone]);
@@ -330,6 +330,8 @@
     var zone = getShippingZone();
     note.textContent = zone === 'PICKUP_1129'
       ? t('cart.abholhinweis.1129', 'Abholung ohne Versandkosten – Bezahlung vorab online. Vorbestellen bis 28.11., 19 Uhr.')
+      : zone === 'PICKUP_1213'
+        ? t('cart.abholhinweis.1213', 'Abholung ohne Versandkosten – Bezahlung vorab online. Vorbestellen bis 12.12., 18 Uhr.')
       : isPickup(zone)
         ? t('cart.abholhinweis', 'Abholung ohne Versandkosten – Bezahlung vorab online')
         : zone === 'CA'

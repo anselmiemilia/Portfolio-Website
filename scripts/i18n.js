@@ -362,6 +362,7 @@
     'cart.abholung.1213': { de: 'Abholung Wild im West – 13.12.', en: 'Pickup Wild im West – 13 Dec' },
     'cart.abholhinweis': { de: 'Abholung ohne Versandkosten – Bezahlung vorab online', en: 'Pickup, no shipping costs – pay online in advance' },
     'cart.abholhinweis.1129': { de: 'Abholung ohne Versandkosten – Bezahlung vorab online. Vorbestellen bis 28.11., 19 Uhr.', en: 'Pickup, no shipping costs – pay online in advance. Pre-order until 28 Nov, 7 pm.' },
+    'cart.abholhinweis.1213': { de: 'Abholung ohne Versandkosten – Bezahlung vorab online. Vorbestellen bis 12.12., 18 Uhr.', en: 'Pickup, no shipping costs – pay online in advance. Pre-order until 12 Dec, 6 pm.' },
     'cart.versandland.placeholder': { de: 'Bitte wählen …', en: 'Please select …' },
     'cart.versandland.at': { de: 'Österreich', en: 'Austria' },
     'cart.versandland.de': { de: 'Deutschland', en: 'Germany' },
