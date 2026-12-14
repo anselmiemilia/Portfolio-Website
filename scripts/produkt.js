@@ -88,8 +88,11 @@ document.addEventListener('DOMContentLoaded', function () {
   function updateSizeHints(size) {
     sizeHints.forEach(function (el) {
       var remaining = latestStock ? latestStock[el.dataset.showForSize] : undefined;
+      // A hint can raise its own threshold (data-low-stock-threshold), e.g. to
+      // show "Only 5 left" for a nearly sold-out size.
+      var threshold = parseInt(el.dataset.lowStockThreshold, 10) || LOW_STOCK_THRESHOLD;
       var show = el.dataset.showForSize === size &&
-        typeof remaining === 'number' && remaining > 0 && remaining <= LOW_STOCK_THRESHOLD;
+        typeof remaining === 'number' && remaining > 0 && remaining <= threshold;
       el.hidden = !show;
       if (show) el.textContent = stockHintText(remaining);
     });

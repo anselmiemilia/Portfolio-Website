@@ -74,7 +74,10 @@ export const CATALOG = {
     // Fine Art Giclée print — own edition per size instead of the sitewide
     // A4/A3 defaults (see EDITION_LIMITS below), plus a smaller A5 size.
     // A3 raised from 40 to 100 on 2026-09-25 after strong early sell-through.
-    editions: { A5: 40, A4: 40, A3: 100 }
+    editions: { A5: 40, A4: 40, A3: 100 },
+    // 7 A5 sold at markets (5 earlier, 2 on 2026-12-13) — not counted by
+    // STOCK_KV, so reserved covers them to keep remaining stock accurate.
+    reserved: { A5: 7 }
   },
   'love-in-new-york-city-print': {
     name: 'Love in New York City',
