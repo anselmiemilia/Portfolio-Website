@@ -21,6 +21,7 @@
     marrakesch: { de: 'Marrakesch', en: 'Marrakech' },
     newyork: { de: 'New York', en: 'New York' },
     paris: { de: 'Paris', en: 'Paris' },
+    genua: { de: 'Genua', en: 'Genoa' },
     portofino: { de: 'Portofino', en: 'Portofino' },
     rom: { de: 'Rom', en: 'Rome' },
     venedig: { de: 'Venedig', en: 'Venice' },
