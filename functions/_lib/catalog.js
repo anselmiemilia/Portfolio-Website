@@ -75,9 +75,10 @@ export const CATALOG = {
     // A4/A3 defaults (see EDITION_LIMITS below), plus a smaller A5 size.
     // A3 raised from 40 to 100 on 2026-09-25 after strong early sell-through.
     editions: { A5: 40, A4: 40, A3: 100 },
-    // 7 A5 sold at markets (5 earlier, 2 on 2026-12-13) — not counted by
-    // STOCK_KV, so reserved covers them to keep remaining stock accurate.
-    reserved: { A5: 7 }
+    // A5: 7 sold at markets (5 earlier, 2 on 2026-12-13) are not counted by
+    // STOCK_KV, but 2 refunded shop orders (#371, #393) still are, so
+    // reserved = 7 − 2 = 5 keeps remaining stock at the real 5 left.
+    reserved: { A5: 5 }
   },
   'love-in-new-york-city-print': {
     name: 'Love in New York City',
