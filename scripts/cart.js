@@ -446,6 +446,16 @@
       return;
     }
 
+    // During the Christmas break the customer first confirms in a popup that
+    // the order only ships in January (scripts/versandinfo.js).
+    if (window.AtelierXmas && window.AtelierXmas.confirmPreorder) {
+      window.AtelierXmas.confirmPreorder(function () { startCheckout(items, zone); });
+    } else {
+      startCheckout(items, zone);
+    }
+  }
+
+  function startCheckout(items, zone) {
     checkoutBtn.disabled = true;
     var originalText = checkoutBtn.textContent;
     checkoutBtn.textContent = t('cart.wirdGeladen', 'Einen Moment …');

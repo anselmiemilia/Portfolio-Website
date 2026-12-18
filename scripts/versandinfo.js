@@ -32,6 +32,20 @@
       cart: {
         de: 'Weihnachtspause: Vorbestellung – Versand ab 8. Jänner.',
         en: 'Christmas break: pre-order – ships from 8 January.'
+      },
+      popup: { // after "Zur Kasse" in the cart; must be confirmed with "Verstanden"
+        de: {
+          title: 'Weihnachtspause',
+          text: 'Atelier Anselmi ist gerade in der Weihnachtspause. Deine Bestellung ist eine Vorbestellung und wird erst ab 8. Jänner verschickt.',
+          ok: 'Verstanden',
+          back: 'Zurück'
+        },
+        en: {
+          title: 'Christmas break',
+          text: 'Atelier Anselmi is on its Christmas break. Your order is a pre-order and will only ship from 8 January.',
+          ok: 'Got it',
+          back: 'Back'
+        }
       }
     },
     hideAfter: '2026-12-24T00:00:00+01:00',
@@ -97,7 +111,65 @@
     };
   }
 
-  window.AtelierXmas = { cartNote: cartNote };
+  // ---- Pre-order popup (called by cart.js before going to checkout) ----------
+  // Outside the break `proceed` runs straight away. During the break a dialog
+  // asks the customer to confirm the January shipping first.
+  function confirmPreorder(proceed) {
+    if (!paused()) { proceed(); return; }
+    var txt = CONFIG.pause.popup[window.i18n && window.i18n.getLang() === 'en' ? 'en' : 'de'];
+    var lastFocus = document.activeElement;
+
+    var backdrop = document.createElement('div');
+    backdrop.className = 'pause-popup-backdrop';
+    var box = document.createElement('div');
+    box.className = 'pause-popup';
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'pause-popup-title');
+    box.setAttribute('aria-describedby', 'pause-popup-text');
+    var h = document.createElement('h2');
+    h.id = 'pause-popup-title';
+    h.textContent = txt.title;
+    var p = document.createElement('p');
+    p.id = 'pause-popup-text';
+    p.textContent = txt.text;
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'produkt-kaufen-btn pause-popup-ok';
+    ok.textContent = txt.ok;
+    var back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'pause-popup-back';
+    back.textContent = txt.back;
+    box.appendChild(h);
+    box.appendChild(p);
+    box.appendChild(ok);
+    box.appendChild(back);
+    backdrop.appendChild(box);
+    document.body.appendChild(backdrop);
+    ok.focus();
+
+    function done(confirmed) {
+      document.removeEventListener('keydown', onKey, true);
+      backdrop.remove();
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+      if (confirmed) proceed();
+    }
+    // Escape closes only the popup, not the cart behind it; Tab stays inside.
+    function onKey(e) {
+      if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); done(false); }
+      else if (e.key === 'Tab') {
+        e.preventDefault();
+        (document.activeElement === ok ? back : ok).focus();
+      }
+    }
+    document.addEventListener('keydown', onKey, true);
+    ok.addEventListener('click', function () { done(true); });
+    back.addEventListener('click', function () { done(false); });
+    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) done(false); });
+  }
+
+  window.AtelierXmas = { cartNote: cartNote, confirmPreorder: confirmPreorder };
 
   // ---- Styles ---------------------------------------------------------------
   var css =
@@ -134,6 +206,16 @@
     'body.has-pause header{top:var(--pause-h,0px)}' +
     '@media (min-width:769px){body.has-pause .produkt-gallery{top:calc(8rem + var(--pause-h,0px))}}' +
     '@media (max-width:768px){.pause-bar{font-size:.68rem;padding:.45rem 0}}' +
+    '.pause-popup-backdrop{position:fixed;inset:0;z-index:300;background:rgba(101,17,34,.45);' +
+      'display:flex;align-items:center;justify-content:center;padding:1.25rem}' +
+    '.pause-popup{background:var(--buttergelb,#fff9dc);color:var(--burgunder,#651122);max-width:24rem;width:100%;' +
+      'border-radius:6px;padding:2rem 1.75rem 1.5rem;text-align:center;box-shadow:0 12px 40px rgba(101,17,34,.3);' +
+      'font-family:var(--font-body,monospace)}' +
+    '.pause-popup h2{margin:0 0 .9rem;font-size:1.3rem}' +
+    '.pause-popup p{margin:0 0 1.5rem;font-size:.9rem;line-height:1.55}' +
+    '.pause-popup-ok{width:100%;padding-left:1rem;padding-right:1rem}' +
+    '.pause-popup-back{display:block;margin:.9rem auto 0;background:none;border:none;color:inherit;' +
+      'font-family:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer}' +
     '@media (max-width:768px){.xmas-bar{font-size:.66rem;padding-left:.75rem}.xmas-bar-cols{flex-direction:column}}' +
     '@media (max-width:480px){.xmas-bar{padding-right:2rem;font-size:.6rem}}';
 
